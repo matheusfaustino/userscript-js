@@ -3,11 +3,10 @@
  *
  * Adds a circular "block" button (YouTube's own Not interested icon) to the
  * top-left corner of every video thumbnail on the home feed and the watch-page
- * sidebar. Clicking it opens the card's own three-dot menu and activates the
- * real "Not interested" item, so YouTube runs the same feedback request a
- * manual click would run. A second circular button right below it (the
- * watch-later clock icon) triggers the card's real "Save to Watch later" item
- * the same way. The two share one running-action guard, so clicks never race.
+ * sidebar, below the watch-later clock button. Clicking it opens the card's
+ * three-dot menu and activates the real "Not interested" item. The watch-later
+ * button triggers the card's real "Save to Watch later" item the same way.
+ * The two share one running-action guard, so clicks never race.
  *
  * Menu items are identified by icon, not by label. YouTube localizes the text,
  * so an English-only match would silently do nothing in other locales. The
@@ -185,10 +184,19 @@ const WATCH_LATER_TEXTS = [
  */
 const ACTIONS = [
   {
+    buttonClass: 'usj-wl-button',
+    label: 'Save to Watch later',
+    glyph: WATCH_LATER_GLYPH,
+    top: '8px',
+    paths: WATCH_LATER_PATHS,
+    texts: WATCH_LATER_TEXTS,
+    iconTypes: ['WATCH_LATER'],
+  },
+  {
     buttonClass: 'usj-ni-button',
     label: 'Not interested',
     glyph: NOT_INTERESTED_GLYPH,
-    top: '8px',
+    top: '52px',
     paths: NOT_INTERESTED_PATHS,
     texts: NOT_INTERESTED_TEXTS,
     // Icon types that identify the item on their own (substring match).
@@ -198,15 +206,6 @@ const ACTIONS = [
     // instead of "NOT_INTERESTED" (siblings use
     // ADD_TO_QUEUE_TAIL/WATCH_LATER/BOOKMARK_BORDER/SHARE/REMOVE/FLAG).
     corroborateTypes: ['HIDE'],
-  },
-  {
-    buttonClass: 'usj-wl-button',
-    label: 'Save to Watch later',
-    glyph: WATCH_LATER_GLYPH,
-    top: '52px',
-    paths: WATCH_LATER_PATHS,
-    texts: WATCH_LATER_TEXTS,
-    iconTypes: ['WATCH_LATER'],
   },
 ];
 

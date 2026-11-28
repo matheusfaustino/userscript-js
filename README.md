@@ -25,10 +25,10 @@ Version history for each script lives in [CHANGELOG.md](CHANGELOG.md).
 Two buttons that appear when you hover a video thumbnail, on the home feed,
 in search results, and in the watch-page sidebar.
 
-- **⊘ Not interested**: runs the video's real "Not interested" feedback, the
-  same as opening the card's menu and clicking it yourself.
 - **🕓 Save to Watch later**: saves the video to your Watch later list
   through the card's real menu item.
+- **⊘ Not interested**: runs the video's real "Not interested" feedback, the
+  same as opening the card's menu and clicking it yourself.
 
 They only show up on actual videos (no Shorts, ads, channels, or playlists),
 never navigate away from the page, and fade in on hover so thumbnails look

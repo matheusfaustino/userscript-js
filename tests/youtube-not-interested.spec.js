@@ -331,7 +331,7 @@ test('does nothing on a YouTube page without video cards', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('the Watch later button sits below the Not interested button and reveals on hover', async ({
+test('the Watch later button sits above the Not interested button and reveals on hover', async ({
   page,
 }) => {
   await openFeed(page);
@@ -342,7 +342,7 @@ test('the Watch later button sits below the Not interested button and reveals on
   await expect(wlButton).toHaveCount(1);
 
   await expect(wlButton).toHaveCSS('position', 'absolute');
-  await expect(wlButton).toHaveCSS('top', '52px');
+  await expect(wlButton).toHaveCSS('top', '8px');
   await expect(wlButton).toHaveCSS('width', '36px');
   await expect(wlButton).toHaveCSS('height', '36px');
   await expect(wlButton).toHaveCSS('border-radius', '50%');
@@ -353,12 +353,12 @@ test('the Watch later button sits below the Not interested button and reveals on
   await expect(glyph).toHaveCount(1);
   expect(await glyph.getAttribute('d')).toBe(WATCH_LATER_GLYPH);
 
-  // Stacked below the Not interested button, without overlapping it, and
+  // Stacked above the Not interested button, without overlapping it, and
   // inside the thumbnail bounds.
   const thumbnailBox = await page.locator('#card-home ytd-thumbnail').boundingBox();
   const niBox = await niButton.boundingBox();
   const wlBox = await wlButton.boundingBox();
-  expect(wlBox.y).toBeGreaterThanOrEqual(niBox.y + niBox.height);
+  expect(niBox.y).toBeGreaterThanOrEqual(wlBox.y + wlBox.height);
   expect(wlBox.x).toBeGreaterThanOrEqual(thumbnailBox.x);
   expect(wlBox.y).toBeGreaterThanOrEqual(thumbnailBox.y);
   expect(wlBox.x + wlBox.width).toBeLessThanOrEqual(
@@ -393,7 +393,7 @@ test('both stacked buttons stay inside a small (168x94) sidebar thumbnail', asyn
     expect(box.x + box.width).toBeLessThanOrEqual(thumbnailBox.x + thumbnailBox.width);
     expect(box.y + box.height).toBeLessThanOrEqual(thumbnailBox.y + thumbnailBox.height);
   }
-  expect(wlBox.y).toBeGreaterThanOrEqual(niBox.y + niBox.height);
+  expect(niBox.y).toBeGreaterThanOrEqual(wlBox.y + wlBox.height);
 });
 
 test('the Watch later button runs the real Save to Watch later item without navigating', async ({
