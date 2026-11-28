@@ -280,6 +280,7 @@ let busy = false;
 let scanTimer = 0;
 let pointer = null;
 let activeCard = null;
+const thumbnailBounds = new WeakMap();
 
 function compactPath(value) {
   return String(value).replace(/[\s,]+/g, '');
@@ -405,16 +406,29 @@ function attach(card) {
   positionButtons(card);
 }
 
-function positionButtons(card) {
+function imageBounds(card) {
   const thumbnail = thumbnailIn(card);
-  if (!thumbnail) return;
-  const image = thumbnail.getBoundingClientRect();
+  const image = thumbnail?.getBoundingClientRect();
   const bounds = card.getBoundingClientRect();
+  if (image && image.width > 0 && image.height > 0) {
+    thumbnailBounds.set(card, {
+      left: image.left - bounds.left - card.clientLeft + card.scrollLeft,
+      top: image.top - bounds.top - card.clientTop + card.scrollTop,
+      width: image.width,
+      height: image.height,
+    });
+  }
+  return thumbnailBounds.get(card);
+}
+
+function positionButtons(card) {
+  const image = imageBounds(card);
+  if (!image) return;
   for (const action of ACTIONS) {
     const button = card.querySelector(`:scope > .${action.buttonClass}`);
     if (!button) continue;
-    button.style.left = `${image.left - bounds.left - card.clientLeft + card.scrollLeft + 8}px`;
-    button.style.top = `${image.top - bounds.top - card.clientTop + card.scrollTop + parseInt(action.top, 10)}px`;
+    button.style.left = `${image.left + 8}px`;
+    button.style.top = `${image.top + parseInt(action.top, 10)}px`;
   }
 }
 
@@ -426,10 +440,13 @@ function updateHover() {
   while (card && !card.classList.contains(HOST_CLASS)) {
     card = card.parentElement?.closest(CARD_SELECTOR);
   }
-  const thumbnail = card && thumbnailIn(card);
-  if (!thumbnail) return;
-  const rect = thumbnail.getBoundingClientRect();
-  if (pointer.x < rect.left || pointer.x > rect.right || pointer.y < rect.top || pointer.y > rect.bottom) return;
+  if (!card) return;
+  const image = imageBounds(card);
+  if (!image) return;
+  const bounds = card.getBoundingClientRect();
+  const left = bounds.left + card.clientLeft - card.scrollLeft + image.left;
+  const top = bounds.top + card.clientTop - card.scrollTop + image.top;
+  if (pointer.x < left || pointer.x > left + image.width || pointer.y < top || pointer.y > top + image.height) return;
   positionButtons(card);
   card.classList.add(VISIBLE_CLASS);
   activeCard = card;
@@ -442,6 +459,7 @@ function attachAll(root = document) {
     if (existing.length > 0 && !isVideoCard(card)) {
       existing.forEach((button) => button.remove());
       card.classList.remove(HOST_CLASS, VISIBLE_CLASS);
+      thumbnailBounds.delete(card);
       continue;
     }
     attach(card);

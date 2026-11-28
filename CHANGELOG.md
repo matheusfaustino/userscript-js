@@ -13,6 +13,10 @@ update when `@version` moves.
 
 ## YouTube thumbnail actions
 
+### 0.2.3 — 2026-11-28
+
+- Keep thumbnail actions available when a preview hides the original image.
+
 ### 0.2.2 — 2026-11-28
 
 - Place Watch later above Not interested on video thumbnails.

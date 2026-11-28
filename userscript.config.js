@@ -18,7 +18,7 @@ module.exports = [
         'https://github.com/matheusfaustino/userscript-js/releases/download/latest/youtube-thumbnail-actions.user.js',
       name: 'YouTube thumbnail actions',
       namespace: 'https://github.com/matheusfaustino/userscript-js',
-      version: '0.2.2',
+      version: '0.2.3',
       description:
         'Hover shortcuts on YouTube video thumbnails to run the card\'s real menu actions: Not interested and Save to Watch later.',
       author: 'Matheus Faustino',
