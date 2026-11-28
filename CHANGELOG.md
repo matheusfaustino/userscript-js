@@ -13,6 +13,11 @@ update when `@version` moves.
 
 ## YouTube thumbnail actions
 
+### 0.2.1 — 2026-11-28
+
+- Keep thumbnail actions visible above hover previews while the pointer remains
+  over the video thumbnail.
+
 ### 0.2.0 — 2026-11-05
 
 - Added a second hover button, Save to Watch later, stacked below the

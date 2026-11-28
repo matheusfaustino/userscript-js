@@ -27,6 +27,7 @@
  */
 
 const HOST_CLASS = 'usj-ni-host';
+const VISIBLE_CLASS = 'usj-ni-visible';
 const STYLE_ID = 'usj-ni-style';
 const MENU_TIMEOUT_MS = 1000;
 
@@ -42,8 +43,7 @@ const CARD_SELECTOR = [
   'ytd-grid-video-renderer',
   // Newer surfaces (search, some feeds) render the video as a standalone
   // lockup instead of a classic renderer. Non-video lockups are filtered by
-  // isVideoCard, and the descendant-button guard in attach() keeps nested
-  // lockups from producing a second button.
+  // isVideoCard, and attach() avoids duplicating buttons in nested lockups.
   'yt-lockup-view-model',
 ].join(', ');
 
@@ -215,7 +215,7 @@ const BUTTON_SELECTOR = ACTIONS.map((action) => `.${action.buttonClass}`).join(
 );
 
 const REVEAL_SELECTOR = ACTIONS.flatMap((action) => [
-  `.${HOST_CLASS}:hover .${action.buttonClass}`,
+  `.${HOST_CLASS}.${VISIBLE_CLASS} .${action.buttonClass}`,
   `.${HOST_CLASS}:focus-within .${action.buttonClass}`,
   `.${action.buttonClass}:focus-visible`,
 ]).join(', ');
@@ -279,6 +279,8 @@ function ourButtonsIn(card) {
 
 let busy = false;
 let scanTimer = 0;
+let pointer = null;
+let activeCard = null;
 
 function compactPath(value) {
   return String(value).replace(/[\s,]+/g, '');
@@ -384,19 +386,54 @@ function ensureStyles() {
 }
 
 function attach(card) {
-  if (ourButtonsIn(card).length > 0) return;
+  if (card.parentElement?.closest(`.${HOST_CLASS}`)) return;
+  if (ourButtonsIn(card).length > 0) {
+    positionButtons(card);
+    return;
+  }
   if (!isVideoCard(card)) return;
   const thumbnail = thumbnailIn(card);
   if (!thumbnail) return;
   if (!cardMenu(card)) return;
 
   ensureStyles();
-  // Hosting the buttons on the thumbnail (not the card) keeps them inside the
-  // image bounds and makes the hover reveal cover only the thumbnail.
-  thumbnail.classList.add(HOST_CLASS);
+  // The preview can cover or replace the thumbnail, so keep the buttons on
+  // the card and position them over the thumbnail instead.
+  card.classList.add(HOST_CLASS);
   for (const action of ACTIONS) {
-    thumbnail.append(createButton(card, action));
+    card.append(createButton(card, action));
   }
+  positionButtons(card);
+}
+
+function positionButtons(card) {
+  const thumbnail = thumbnailIn(card);
+  if (!thumbnail) return;
+  const image = thumbnail.getBoundingClientRect();
+  const bounds = card.getBoundingClientRect();
+  for (const action of ACTIONS) {
+    const button = card.querySelector(`:scope > .${action.buttonClass}`);
+    if (!button) continue;
+    button.style.left = `${image.left - bounds.left - card.clientLeft + card.scrollLeft + 8}px`;
+    button.style.top = `${image.top - bounds.top - card.clientTop + card.scrollTop + parseInt(action.top, 10)}px`;
+  }
+}
+
+function updateHover() {
+  if (activeCard) activeCard.classList.remove(VISIBLE_CLASS);
+  activeCard = null;
+  if (!pointer) return;
+  let card = document.elementFromPoint(pointer.x, pointer.y)?.closest(CARD_SELECTOR);
+  while (card && !card.classList.contains(HOST_CLASS)) {
+    card = card.parentElement?.closest(CARD_SELECTOR);
+  }
+  const thumbnail = card && thumbnailIn(card);
+  if (!thumbnail) return;
+  const rect = thumbnail.getBoundingClientRect();
+  if (pointer.x < rect.left || pointer.x > rect.right || pointer.y < rect.top || pointer.y > rect.bottom) return;
+  positionButtons(card);
+  card.classList.add(VISIBLE_CLASS);
+  activeCard = card;
 }
 
 function attachAll(root = document) {
@@ -405,6 +442,7 @@ function attachAll(root = document) {
     // A virtualized card can be reused for a Short or ad; drop the buttons then.
     if (existing.length > 0 && !isVideoCard(card)) {
       existing.forEach((button) => button.remove());
+      card.classList.remove(HOST_CLASS, VISIBLE_CLASS);
       continue;
     }
     attach(card);
@@ -416,6 +454,7 @@ function scheduleScan() {
   scanTimer = window.setTimeout(() => {
     scanTimer = 0;
     attachAll();
+    updateHover();
   }, 100);
 }
 
@@ -718,3 +757,9 @@ if (!observe()) {
 
 document.addEventListener('yt-navigate-finish', () => attachAll());
 document.addEventListener('yt-page-data-updated', () => attachAll());
+document.addEventListener('mousemove', (event) => {
+  pointer = { x: event.clientX, y: event.clientY };
+  updateHover();
+});
+document.addEventListener('scroll', updateHover, true);
+window.addEventListener('resize', updateHover);

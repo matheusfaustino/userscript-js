@@ -118,6 +118,34 @@ test('the button is a YouTube-style circle in the thumbnail top-left and reveals
   await expect(button).toHaveCSS('opacity', '1');
 });
 
+test('thumbnail actions stay visible and clickable when a preview covers the thumbnail', async ({ page }) => {
+  await openFeed(page);
+  const thumbnail = page.locator('#card-home ytd-thumbnail');
+  const box = await thumbnail.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(buttonIn(page, 'card-home')).toHaveCSS('opacity', '1');
+
+  await page.evaluate(() => {
+    const card = document.querySelector('#card-home');
+    const thumbnail = card.querySelector('#thumbnail');
+    card.style.position = 'relative';
+    thumbnail.style.zIndex = '0';
+    thumbnail.replaceWith(thumbnail.cloneNode(true));
+    const preview = document.createElement('div');
+    Object.assign(preview.style, {
+      position: 'absolute', top: '0', left: '0', width: '320px', height: '180px',
+      zIndex: '10', background: '#444',
+    });
+    card.append(preview);
+  });
+
+  await page.mouse.move(box.x + box.width / 2 + 1, box.y + box.height / 2);
+  await expect(buttonIn(page, 'card-home')).toHaveCSS('opacity', '1');
+  await expect(wlButtonIn(page, 'card-home')).toHaveCSS('opacity', '1');
+  await buttonIn(page, 'card-home').click({ timeout: 2000 });
+  await expect.poll(() => page.evaluate(() => window.__notInterested)).toEqual(['vid-home']);
+});
+
 test('clicking on the home feed runs the real Not interested item without navigating', async ({
   page,
 }) => {
